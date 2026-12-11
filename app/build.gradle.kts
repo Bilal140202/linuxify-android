@@ -8,8 +8,9 @@ plugins {
 
 // Stable signing identity: the SAME key signs debug and release builds, so an
 // update can always install over a previous build without uninstalling first.
-// keystore/keystore.properties + linuxify-release.jks are committed on purpose:
-// losing this key would force every user to uninstall on the next update.
+// The key is NOT in the repo (see docs/BUILDING.md "Signing"): drop
+// keystore/keystore.properties + linuxify-release.jks in locally to sign. Without
+// them the build falls back to the debug key and will not install over a signed build.
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("keystore/keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }

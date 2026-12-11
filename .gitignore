@@ -12,10 +12,9 @@ local.properties
 *.keystore
 !debug.keystore
 *.jks
-# Stable release identity is committed ON PURPOSE so updates never require an
-# uninstall (see docs/BUILDING.md "Signing").
-!keystore/linuxify-release.jks
-!keystore/keystore.properties
+# Signing identity lives outside the repo; keep a copy in keystore/ locally to sign
+# (see docs/BUILDING.md "Signing").
+keystore/keystore.properties
 secrets.properties
 android-sdk/
 /build

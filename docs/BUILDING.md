@@ -44,7 +44,7 @@ Outputs: `app/build/outputs/apk/debug/app-debug.apk`,
 
 ## Signing
 
-Since v0.1.0-alpha.3 both debug and release builds are signed with the project's own
+Up to v0.1.0-alpha.21 both debug and release builds were signed with the project's own
 stable identity, so **updates install over previous builds without uninstalling**:
 
 - `keystore/linuxify-release.jks` — the key (PKCS12, RSA 4096, alias `linuxify`,
@@ -52,16 +52,21 @@ stable identity, so **updates install over previous builds without uninstalling*
 - `keystore/keystore.properties` — `storeFile` / `storePassword` / `keyAlias` /
   `keyPassword` consumed by `app/build.gradle.kts`
 
-**Deliberate deviation from the usual advice:** these two files are committed. The
-reason is product-critical: losing the key would force every existing user to
-uninstall on the next update — the exact problem this change exists to fix. The repo
-is private and the keystore is only for this alpha; if the project ever goes public or
-to a store, rotate to a CI-secret-based identity and treat the committed key as
-compromised.
+**The key is no longer in this repository.** Both files were removed on 2026-12-11:
+the repo is public, and anyone holding the key can sign a build that Android accepts as
+an update over an installed release APK. A working copy is kept in the private Drive
+folder "Linuxify" (under the Bilal140202 project folders, ansaribilal0709 account,
+shared with ansaribilal1402). To sign a release, copy `linuxify-release.jks` and
+`keystore.properties` back into `keystore/` on your machine; `.gitignore` keeps them out
+of git.
 
-If `keystore/keystore.properties` is absent (fresh clone without the folder), the
-build falls back to the standard debug keystore so it never hard-fails — but such
-builds will NOT install over keystore-signed builds.
+Treat the key as compromised for public distribution: the alpha releases up to
+alpha.21 were signed with it and are still downloadable from GitHub Releases. If this
+app ever ships to a store, rotate to a CI-secret-based identity.
+
+If `keystore/keystore.properties` is absent (fresh clone, or CI), the build falls back to
+the standard debug keystore so it never hard-fails — but such builds will NOT install
+over keystore-signed builds.
 
 Never change the keystore between releases.
 
