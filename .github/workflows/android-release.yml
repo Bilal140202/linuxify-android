@@ -2,9 +2,12 @@ name: Android release build
 
 on:
   push:
-    branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -99,8 +102,36 @@ jobs:
           disable-animations: true
           script: |
             set -e
+            PKG=com.linuxify.app
             adb install -r apk/*.apk
-            adb shell am start -W -n com.linuxify.app/.MainActivity
-            sleep 8
-            adb shell pidof com.linuxify.app
+            adb shell am start -W -n $PKG/.MainActivity
+            sleep 10
+            mkdir -p shots
+            adb exec-out screencap -p > shots/linuxify-home.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+            COORDS=$(python3 - <<'PYEOF'
+            import re, sys
+            try:
+                xml = open('/tmp/ui.xml').read()
+            except Exception:
+                sys.exit(0)
+            names = ['Settings','Terminal','Sessions','Packages','Files','History','About','Tools']
+            for m in re.finditer(r'<node[^>]*text="([^"]+)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                if m.group(1) in names:
+                    print((int(m.group(2)) + int(m.group(4))) // 2, (int(m.group(3)) + int(m.group(5))) // 2)
+                    break
+            PYEOF
+            )
+            if [ -n "$COORDS" ]; then adb shell input tap $COORDS; sleep 5; fi
+            adb exec-out screencap -p > shots/linuxify-second-screen.png
+            adb shell pidof $PKG
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linuxify-screenshots
+          path: shots/
+          if-no-files-found: warn
