@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
                 // configuration changes, never on per-screen state churn.
                 val widthSizeClass = calculateWindowSizeClass(this@MainActivity).widthSizeClass
                 LinuxifyRoot(widthSizeClass = widthSizeClass)
+                UpdatePrompt()
             }
         }
     }
